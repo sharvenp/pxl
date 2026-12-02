@@ -1,15 +1,13 @@
-import { InstanceAPI, IPCAPI } from ".";
+import { InstanceAPI } from ".";
 import { encode, decode } from "cbor2";
 
 export class OrchestratorAPI {
   readonly iApi: InstanceAPI;
-  readonly ipc: IPCAPI;
 
   private _container: HTMLElement | undefined;
 
   constructor(iApi: InstanceAPI) {
     this.iApi = iApi;
-    this.ipc = new IPCAPI();
   }
 
   saveProject(): void {

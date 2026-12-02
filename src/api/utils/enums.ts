@@ -44,7 +44,6 @@ export enum MenuOptionType {
   SAVE_PROJECT_AS = "save_project_as",
   EXPORT = "export",
   EXPORT_FRAMES = "export_frames",
-  EXIT = "exit",
   UNDO = "undo",
   REDO = "redo",
   ZOOM_IN = "zoom_in",
@@ -57,12 +56,6 @@ export enum MenuOptionType {
   TOGGLE_CANVAS_SETTINGS_PANEL = "toggle_canvas_settings",
   TOGGLE_ANIMATOR_PANEL = "toggle_animator",
   ABOUT = "about",
-}
-
-export enum WindowActionType {
-  MINIMIZE = "minimize",
-  MAXIMIZE = "maximize",
-  CLOSE = "close",
 }
 
 export enum ShadeMode {

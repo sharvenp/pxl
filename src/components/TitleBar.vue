@@ -2,29 +2,6 @@
   <div class="title-bar absolute w-full grid grid-rows-2 pb-1 z-20">
     <div class="mt-1 flex flex-row text-sm justify-between">
       <span class="text-sm font-bold px-2">.pxl</span>
-      <div
-        v-show="ipcSupported"
-        class="row-span-2 flex flex-row justify-end text-sm mx-1"
-      >
-        <button
-          class="px-2 self-center bg-stone-300 hover:bg-stone-400"
-          @click="windowAction(WindowActionType.MINIMIZE)"
-        >
-          _
-        </button>
-        <button
-          class="px-2 self-center bg-stone-300 hover:bg-stone-400"
-          @click="windowAction(WindowActionType.MAXIMIZE)"
-        >
-          O
-        </button>
-        <button
-          class="px-2 self-center bg-stone-300 hover:bg-stone-400"
-          @click="windowAction(WindowActionType.CLOSE)"
-        >
-          X
-        </button>
-      </div>
     </div>
     <div class="mt-1 flex flex-row text-sm relative">
       <div
@@ -46,11 +23,7 @@
         >
           <ul>
             <li
-              v-for="option in options.filter(
-                (o) =>
-                  !ipcRequired.has(o.key) ||
-                  (ipcSupported && ipcRequired.has(o.key)),
-              )"
+              v-for="option in options"
               :key="option.key"
               :class="`px-4 py-1 ${option.disabled() ? 'text-gray-300 cursor-not-allowed' : 'hover:bg-stone-200 cursor-pointer'}`"
               @click="handleOption(option.key)"
@@ -68,13 +41,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, inject, computed, onMounted, onUnmounted } from "vue";
+import { ref, inject, onMounted, onUnmounted } from "vue";
 import { InstanceAPI, NotifyAPI, OrchestratorAPI } from "../api";
 import {
   MenuOption,
   MenuOptionType,
   PanelType,
-  WindowActionType,
 } from "../api/utils";
 
 const iApi = inject<InstanceAPI>("iApi");
@@ -117,12 +89,6 @@ const menuOptions = ref<Record<string, Array<MenuOption>>>({
       label: "Export Frames",
       hotkey: "Ctrl+Shift+E",
       disabled: () => !iApi?.initalized,
-    },
-    {
-      key: MenuOptionType.EXIT,
-      label: "Exit",
-      hotkey: "",
-      disabled: () => false,
     },
   ],
   Edit: [
@@ -206,12 +172,6 @@ const menuOptions = ref<Record<string, Array<MenuOption>>>({
     },
   ],
 });
-const ipcRequired = new Set(["exit", "save-project"]);
-
-const ipcSupported = computed(() => {
-  return oApi?.ipc?.ipcAPISupported() ?? false;
-});
-
 function openMenu(menu: string) {
   activeMenu.value = menu;
 }
@@ -241,23 +201,6 @@ onUnmounted(() => {
   document.removeEventListener("click", handleClick);
 });
 
-function windowAction(action: string) {
-  switch (action) {
-    case WindowActionType.MINIMIZE:
-      // TODO
-      // iApi?.minimizeWindow();
-      break;
-    case WindowActionType.MAXIMIZE:
-      // TODO
-      // iApi?.maximizeWindow();
-      break;
-    case WindowActionType.CLOSE:
-      // TODO
-      // iApi?.closeWindow();
-      break;
-  }
-}
-
 function handleOption(key: string) {
   // handle the selected key here
   switch (key) {
@@ -282,9 +225,6 @@ function handleOption(key: string) {
       break;
     case MenuOptionType.EXPORT_FRAMES:
       iApi?.canvas?.grid.exportFrames();
-      break;
-    case MenuOptionType.EXIT:
-      // TODO
       break;
     case MenuOptionType.UNDO:
       iApi?.history.undo();
